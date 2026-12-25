@@ -41,7 +41,7 @@ nav .links .btn{min-height:42px;padding:6px 16px;font-size:16px;opacity:1}
   <img src="img/logo.png" alt="ਪੰਜਾਬੀ ਤਾਲੀਮ ਲੋਗੋ">
   <div><b>ਪੰਜਾਬੀ ਤਾਲੀਮ</b><small>Panjabi Taleem</small></div>
   <div class="links">
-    <a href="#features">ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ</a><a href="#contents">ਵਿਸ਼ਾ-ਸੂਚੀ</a><a href="#author">ਲੇਖਕ</a><a href="#results">ਨਤੀਜੇ</a>
+    <a href="#reel">ਵੀਡੀਓ</a><a href="#features">ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ</a><a href="#contents">ਵਿਸ਼ਾ-ਸੂਚੀ</a><a href="#author">ਲੇਖਕ</a><a href="#results">ਨਤੀਜੇ</a>
     <a class="btn red" href="#book">ਪ੍ਰੀ-ਬੁੱਕ ਕਰੋ</a>
   </div>
 </div></nav>
@@ -95,6 +95,23 @@ nav .links .btn{min-height:42px;padding:6px 16px;font-size:16px;opacity:1}
   <div><b>5</b><span>ਪੂਰੇ ਮੌਕ ਟੈਸਟ</span></div>
   <div><b>PYQ</b><span>ਪਿਛਲੇ ਪੇਪਰਾਂ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ</span></div>
 </div></div>
+
+<style>
+#reel{background:var(--deep);color:#fff}
+#reel .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+#reel h2{color:#fff}
+#reel video{width:min(340px,82vw);aspect-ratio:9/16;display:block;margin:0 auto;border-radius:18px;border:3px solid var(--gold);box-shadow:0 20px 50px #0008;background:#000}
+#reel p{opacity:.9}
+@media(max-width:760px){#reel .wrap{grid-template-columns:minmax(0,1fr)}#reel .vbox{order:-1}}
+</style>
+<section id="reel"><div class="wrap">
+  <div class="vbox"><video src="book-launch-ad.mp4" poster="img/reel-poster.jpg" controls playsinline preload="metadata" aria-label="ਕਿਤਾਬ ਦੀ ਲਾਂਚ ਵੀਡੀਓ"></video></div>
+  <div>
+    <h2>35 ਸਕਿੰਟ ਵਿੱਚ ਕਿਤਾਬ ਵੇਖੋ</h2>
+    <p>ਕਿਤਾਬ ਦੇ ਅੰਦਰਲੇ ਪੰਨੇ, ਵਿਸ਼ਾ-ਸੂਚੀ ਅਤੇ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਇੱਕ ਛੋਟੀ ਵੀਡੀਓ ਵਿੱਚ। ਪਸੰਦ ਆਵੇ ਤਾਂ ਹੁਣੇ ₹599 ਵਿੱਚ ਪ੍ਰੀ-ਬੁੱਕ ਕਰੋ।</p>
+    <div class="cta" style="margin:20px 0 0"><a class="btn red payLink" href="#book">ਹੁਣੇ ਪ੍ਰੀ-ਬੁੱਕ ਕਰੋ</a><a class="btn ghost" href="https://www.youtube.com/shorts/cyqnGLOBKUo">YouTube 'ਤੇ ਵੇਖੋ</a></div>
+  </div>
+</div></section>
 
 <style>
 #features .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
