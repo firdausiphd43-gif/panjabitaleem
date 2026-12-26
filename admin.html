@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ਬੁਕਿੰਗ ਡੈਸ਼ਬੋਰਡ – ਪੰਜਾਬੀ ਤਾਲੀਮ</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@600;800&family=Mukta+Mahee:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#071A33;--card:#0F2C55;--line:#244B80;--gold:#FFC857;--red:#FF5A4E;--green:#3DDC84;--ink:#F4F7FB;--soft:#A9BEDA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Mukta Mahee',Arial,sans-serif;font-size:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#04122A;border-bottom:4px solid var(--gold);flex-wrap:wrap}
+h1{font-family:'Baloo Paaji 2',sans-serif;font-size:26px;margin:0}
+h1 span{color:var(--gold)}
+button,.btn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:var(--gold);color:#04122A}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+main{padding:20px;max-width:1500px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:34px;color:var(--gold);font-family:'Baloo Paaji 2',sans-serif;line-height:1.1}
+.stat small{color:var(--soft);font-weight:600}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+input,select{font:inherit;background:#0B2447;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 12px}
+.wrap{overflow:auto;border:2px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:1200px;font-size:15px}
+th{position:sticky;top:0;background:var(--gold);color:#04122A;text-align:left;padding:10px;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#0A2140}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:13px}
+.paid{background:var(--green);color:#062414}.due{background:var(--red);color:#fff}.other{background:#5B6B85;color:#fff}
+td input,td select{width:100%;padding:5px 8px;font-size:14px}
+#login{max-width:420px;margin:80px auto;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:28px;text-align:center}
+#login input{width:100%;margin:14px 0}
+.muted{color:var(--soft)}
+#msg{color:var(--red);font-weight:800;min-height:22px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ਪੰਜਾਬੀ ਤਾਲੀਮ · <span>ਬੁਕਿੰਗ ਡੈਸ਼ਬੋਰਡ</span></h1>
+  <div id="actions" hidden>
+    <button onclick="load()">ਤਾਜ਼ਾ ਕਰੋ</button>
+    <button onclick="csv()">Excel (CSV) ਡਾਊਨਲੋਡ</button>
+    <button class="ghost" onclick="logout()">ਬਾਹਰ ਨਿਕਲੋ</button>
+  </div>
+</header>
+
+<div id="login">
+  <h2 style="margin:0 0 6px;font-family:'Baloo Paaji 2'">ਐਡਮਿਨ ਲੌਗਇਨ</h2>
+  <p class="muted" style="margin:0">ਆਪਣਾ ਐਡਮਿਨ ਪਾਸਵਰਡ ਭਰੋ</p>
+  <input id="key" type="password" placeholder="ਪਾਸਵਰਡ" autocomplete="current-password">
+  <button onclick="doLogin()" style="width:100%">ਖੋਲ੍ਹੋ</button>
+  <p id="msg"></p>
+</div>
+
+<main id="app" hidden>
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><small>ਕੁੱਲ ਬੁਕਿੰਗਾਂ</small></div>
+    <div class="stat"><b id="sPaid">0</b><small>ਪੇਮੈਂਟ ਹੋ ਗਈ (Cashfree)</small></div>
+    <div class="stat"><b id="sDue">0</b><small>WhatsApp, ਪੇਮੈਂਟ ਬਾਕੀ</small></div>
+    <div class="stat"><b id="sCopies">0</b><small>ਕੁੱਲ ਕਿਤਾਬਾਂ (ਪੇਮੈਂਟ ਵਾਲੀਆਂ)</small></div>
+    <div class="stat"><b id="sAmt">₹0</b><small>ਆਈ ਰਕਮ</small></div>
+    <div class="stat"><b id="sShip">0</b><small>ਭੇਜਣੀਆਂ ਬਾਕੀ</small></div>
+  </div>
+  <div class="bar">
+    <input id="q" placeholder="ਨਾਂ / ਫ਼ੋਨ / ਸ਼ਹਿਰ ਲੱਭੋ" oninput="render()" style="flex:1;min-width:220px">
+    <select id="fPay" onchange="render()"><option value="">ਸਾਰੀਆਂ ਪੇਮੈਂਟਾਂ</option><option value="PAID">ਸਿਰਫ਼ PAID</option><option value="due">ਪੇਮੈਂਟ ਬਾਕੀ</option></select>
+    <select id="fShip" onchange="render()"><option value="">ਸਾਰੀ ਡਿਲੀਵਰੀ</option><option>ਬਾਕੀ</option><option>ਪੈਕ ਹੋ ਗਈ</option><option>ਭੇਜ ਦਿੱਤੀ</option><option>ਮਿਲ ਗਈ</option><option>ਰੱਦ</option></select>
+    <span class="muted" id="upd"></span>
+  </div>
+  <div class="wrap"><table>
+    <thead><tr><th>#</th><th>ਤਾਰੀਖ਼</th><th>ਨਾਂ</th><th>ਮੋਬਾਈਲ</th><th>ਪਤਾ</th><th>ਇਮਤਿਹਾਨ</th><th>ਕਿਤਾਬਾਂ</th><th>ਰਕਮ</th><th>ਪੇਮੈਂਟ</th><th>ਕਿੱਥੋਂ</th><th>ਡਿਲੀਵਰੀ</th><th>ਟ੍ਰੈਕਿੰਗ ਨੰ.</th><th>ਨੋਟ</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="muted" style="margin-top:12px">ਡਿਲੀਵਰੀ, ਟ੍ਰੈਕਿੰਗ ਨੰ. ਜਾਂ ਨੋਟ ਬਦਲੋ, ਖ਼ਾਨੇ ਤੋਂ ਬਾਹਰ ਕਲਿੱਕ ਕਰਦੇ ਹੀ ਆਪਣੇ-ਆਪ ਸੇਵ ਹੋ ਜਾਂਦਾ ਹੈ। ਨਵੀਆਂ ਬੁਕਿੰਗਾਂ ਹਰ ਮਿੰਟ ਆਪਣੇ-ਆਪ ਤਾਜ਼ੀਆਂ ਹੁੰਦੀਆਂ ਹਨ।</p>
+</main>
+
+<script>
+const API='https://myozhvahocbbcfegbwue.supabase.co/functions/v1/bookings';
+let KEY='', DATA=[];
+try{KEY=localStorage.getItem('pt_admin')||''}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function doLogin(){KEY=document.getElementById('key').value.trim(); if(await load()){try{localStorage.setItem('pt_admin',KEY)}catch(e){}}}
+function logout(){try{localStorage.removeItem('pt_admin')}catch(e){} location.reload()}
+async function load(){
+  try{
+    const r=await fetch(API,{headers:{'x-admin-key':KEY}});
+    if(r.status===401){document.getElementById('msg').textContent='ਪਾਸਵਰਡ ਗ਼ਲਤ ਹੈ'; return false}
+    const j=await r.json(); DATA=j.bookings||[];
+    document.getElementById('login').hidden=true; document.getElementById('app').hidden=false; document.getElementById('actions').hidden=false;
+    document.getElementById('upd').textContent='ਆਖ਼ਰੀ ਵਾਰ ਤਾਜ਼ਾ: '+new Date().toLocaleTimeString('en-IN');
+    render(); return true;
+  }catch(e){document.getElementById('msg').textContent='ਕਨੈਕਸ਼ਨ ਨਹੀਂ ਹੋਇਆ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ'; return false}
+}
+const isPaid=b=>String(b.payment_status).toUpperCase()==='PAID';
+function render(){
+  const q=document.getElementById('q').value.toLowerCase(), fp=document.getElementById('fPay').value, fs=document.getElementById('fShip').value;
+  const paid=DATA.filter(isPaid);
+  document.getElementById('sTotal').textContent=DATA.length;
+  document.getElementById('sPaid').textContent=paid.length;
+  document.getElementById('sDue').textContent=DATA.filter(b=>!isPaid(b)).length;
+  document.getElementById('sCopies').textContent=paid.reduce((a,b)=>a+(+b.copies||1),0);
+  document.getElementById('sAmt').textContent='₹'+paid.reduce((a,b)=>a+(+b.amount||0),0).toLocaleString('en-IN');
+  document.getElementById('sShip').textContent=paid.filter(b=>!['ਭੇਜ ਦਿੱਤੀ','ਮਿਲ ਗਈ','ਰੱਦ'].includes(b.delivery_status)).length;
+  const list=DATA.filter(b=>{
+    if(fp==='PAID'&&!isPaid(b))return false; if(fp==='due'&&isPaid(b))return false;
+    if(fs&&b.delivery_status!==fs)return false;
+    return !q||[b.name,b.phone,b.city,b.district,b.pincode,b.order_id].join(' ').toLowerCase().includes(q);
+  });
+  const opts=['ਬਾਕੀ','ਪੈਕ ਹੋ ਗਈ','ਭੇਜ ਦਿੱਤੀ','ਮਿਲ ਗਈ','ਰੱਦ'];
+  document.getElementById('rows').innerHTML=list.map((b,i)=>{
+    const st=isPaid(b)?'paid':(/ਬਾਕੀ/.test(b.payment_status)?'due':'other');
+    const addr=[b.address,b.city,b.district?'ਜ਼ਿਲ੍ਹਾ '+b.district:'',b.state,b.pincode].filter(Boolean).join(', ');
+    return `<tr><td>${list.length-i}</td><td>${new Date(b.created_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
+    <td><b>${esc(b.name)}</b><br><span class="muted">${esc(b.email)}</span></td>
+    <td><a style="color:var(--gold)" href="https://wa.me/91${esc(String(b.phone||'').replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener">${esc(b.phone)}</a></td>
+    <td>${esc(addr)}</td><td>${esc(b.exam)}</td><td>${esc(b.copies)}</td><td>₹${esc(b.amount)}</td>
+    <td><span class="pill ${st}">${esc(b.payment_status)}</span><br><span class="muted" style="font-size:12px">${esc(b.order_id)}</span></td>
+    <td>${esc(b.source)}</td>
+    <td><select onchange="save(${b.id},'delivery_status',this.value)">${opts.map(o=>`<option${o===b.delivery_status?' selected':''}>${o}</option>`).join('')}</select></td>
+    <td><input value="${esc(b.tracking_no)}" onchange="save(${b.id},'tracking_no',this.value)"></td>
+    <td><input value="${esc(b.note)}" onchange="save(${b.id},'note',this.value)"></td></tr>`}).join('')||'<tr><td colspan="13" class="muted" style="text-align:center;padding:30px">ਹਾਲੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ</td></tr>';
+}
+async function save(id,field,value){
+  const r=await fetch(API,{method:'PATCH',headers:{'x-admin-key':KEY,'content-type':'application/json'},body:JSON.stringify({id,[field]:value})});
+  if(!r.ok){alert('ਸੇਵ ਨਹੀਂ ਹੋਇਆ, ਦੁਬਾਰਾ ਕਰੋ');return}
+  const b=DATA.find(x=>x.id===id); if(b)b[field]=value; render();
+}
+function csv(){
+  const cols=['created_at','name','phone','email','address','city','district','state','pincode','exam','copies','amount','payment_status','order_id','source','delivery_status','tracking_no','note'];
+  const head=['ਤਾਰੀਖ਼','ਨਾਂ','ਮੋਬਾਈਲ','ਈਮੇਲ','ਪਤਾ','ਸ਼ਹਿਰ','ਜ਼ਿਲ੍ਹਾ','ਰਾਜ','ਪਿੰਨ ਕੋਡ','ਇਮਤਿਹਾਨ','ਕਿਤਾਬਾਂ','ਰਕਮ','ਪੇਮੈਂਟ','ਆਰਡਰ ਨੰ.','ਕਿੱਥੋਂ','ਡਿਲੀਵਰੀ','ਟ੍ਰੈਕਿੰਗ','ਨੋਟ'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const txt='\ufeff'+[head.map(q).join(','),...DATA.map(b=>cols.map(c=>q(b[c])).join(','))].join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'})); a.download='panjabi-taleem-bookings.csv'; a.click();
+}
+if(KEY) load();
+setInterval(()=>{ if(KEY && !document.getElementById('app').hidden) load(); },60000);
+document.getElementById('key').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+</script>
+</body>
+</html>
